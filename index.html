@@ -93,14 +93,14 @@
         <button onclick="closeToast()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
     </div>
 
-    <!-- Slide-Over Menu Drawer (About Us, Whitepaper, Contact Us, Mission & Vision, Misc) -->
+    <!-- Slide-Over Menu Drawer -->
     <div id="menuBackdrop" onclick="closeSideMenu()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
     <aside id="sideMenuDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[#0B101B] border-l border-amber-500/30 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
         <div class="p-5 border-b border-gray-800 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-                    <i class="fas fa-compass"></i>
-                </span>
+                <img src="https://raw.githubusercontent.com/dimexscan-frontend/New-usdt/main/logo.png"
+                     alt="COOKEE Logo"
+                     class="w-9 h-9 rounded-xl object-cover border border-amber-500/40 shrink-0">
                 <div>
                     <h3 class="text-base font-black text-white">COOKEE Menu &amp; Docs</h3>
                     <p class="text-[11px] text-gray-400">About Us • Whitepaper • Contact • Mission &amp; Vision • Misc</p>
@@ -122,18 +122,20 @@
 
         <!-- Menu Body -->
         <div class="flex-1 overflow-y-auto p-5 space-y-5">
-            <!-- 1. ABOUT US (Expanded + Token Card + Growth Graph) -->
+            <!-- 1. ABOUT US (Logo + Token Card + Growth Graph + Roadmap) -->
             <div id="menuTab-about" class="space-y-5">
                 <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500/20 via-amber-500/5 to-cyan-500/15 border border-amber-500/35 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-3xl">🍪</span>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img src="https://raw.githubusercontent.com/dimexscan-frontend/New-usdt/main/logo.png"
+                                 alt="COOKEE Token Logo"
+                                 class="w-12 h-12 rounded-2xl object-cover border border-amber-400/50 shadow-md shrink-0">
                             <div>
                                 <h4 class="text-xl font-black text-white">About COOKEE (COKE)</h4>
                                 <span class="text-[11px] text-amber-300 font-semibold">BEP-20 Community &amp; Rewards Token</span>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold uppercase">BSC</span>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold uppercase shrink-0">BSC</span>
                     </div>
                     <p class="text-xs text-gray-200 leading-relaxed">
                         <strong class="text-amber-400">COOKEE (COKE)</strong> is designed to build an active community around USDT participation on BNB Smart Chain. Every deposit and USDT retopup grants automatic COKE token gifts proportionally so early and active members accumulate tokens ahead of future exchange trading.
@@ -146,7 +148,12 @@
                 <!-- Token Details Card -->
                 <div class="p-4 rounded-2xl glass-card border border-amber-500/30 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">COKE Token Card</span>
+                        <div class="flex items-center gap-2">
+                            <img src="https://raw.githubusercontent.com/dimexscan-frontend/New-usdt/main/logo.png"
+                                 alt="COKE"
+                                 class="w-6 h-6 rounded-lg object-cover border border-amber-400/40">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">COKE Token Card</span>
+                        </div>
                         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">BEP-20</span>
                     </div>
                     <div class="grid grid-cols-2 gap-3 text-xs">
@@ -156,7 +163,10 @@
                         </div>
                         <div class="p-3 rounded-xl bg-gray-900/85 border border-gray-800">
                             <span class="text-[10px] text-gray-400 block">Symbol</span>
-                            <span class="font-bold text-amber-400 text-sm">COKE 🍪</span>
+                            <span class="inline-flex items-center gap-1.5 font-bold text-amber-400 text-sm">
+                                <img src="https://raw.githubusercontent.com/dimexscan-frontend/New-usdt/main/logo.png" alt="COKE" class="w-4 h-4 rounded object-cover">
+                                COKE
+                            </span>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-900/85 border border-gray-800">
                             <span class="text-[10px] text-gray-400 block">Decimals</span>
@@ -187,10 +197,10 @@
                 <div class="p-4 rounded-2xl glass-card border border-cyan-500/30 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h5 class="text-sm font-black text-white">COKE Ecosystem Growth Trajectory</h5>
+                            <h5 class="text-sm font-black text-white">COKE Ecosystem Growth Graph</h5>
                             <p class="text-[11px] text-gray-400">Community • Liquidity Depth • Exchange Launch</p>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Roadmap Curve</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Growth Curve</span>
                     </div>
 
                     <div class="rounded-xl bg-gray-950/90 border border-gray-800 p-3">
@@ -207,30 +217,53 @@
                                 </linearGradient>
                             </defs>
 
-                            <!-- Grid lines -->
                             <line x1="40" y1="30" x2="395" y2="30" stroke="#1F2937" stroke-dasharray="4 4" />
                             <line x1="40" y1="70" x2="395" y2="70" stroke="#1F2937" stroke-dasharray="4 4" />
                             <line x1="40" y1="110" x2="395" y2="110" stroke="#1F2937" stroke-dasharray="4 4" />
                             <line x1="40" y1="145" x2="395" y2="145" stroke="#374151" />
 
-                            <!-- Area fill -->
                             <path d="M 45 138 C 125 132, 175 105, 245 72 C 305 44, 350 28, 390 22 L 390 145 L 45 145 Z" fill="url(#cokeAreaGrad)" />
-
-                            <!-- Growth line -->
                             <path d="M 45 138 C 125 132, 175 105, 245 72 C 305 44, 350 28, 390 22" fill="none" stroke="url(#cokeGrowthGrad)" stroke-width="3.5" stroke-linecap="round" />
 
-                            <!-- Points -->
                             <circle cx="45" cy="138" r="5" fill="#F59E0B" />
                             <circle cx="165" cy="112" r="5" fill="#FBBF24" />
                             <circle cx="280" cy="54" r="5" fill="#10B981" />
                             <circle cx="390" cy="22" r="6" fill="#06B6D4" />
 
-                            <!-- Labels -->
                             <text x="45" y="162" fill="#9CA3AF" font-size="10" text-anchor="middle">Phase 1: Gifts</text>
                             <text x="165" y="162" fill="#9CA3AF" font-size="10" text-anchor="middle">Phase 2: Holders</text>
                             <text x="280" y="162" fill="#9CA3AF" font-size="10" text-anchor="middle">Phase 3: Liquidity</text>
                             <text x="390" y="162" fill="#22D3EE" font-size="10" font-weight="bold" text-anchor="end">Phase 4: Trading</text>
                         </svg>
+                    </div>
+                </div>
+
+                <!-- COOKEE Roadmap inside About Us -->
+                <div class="p-4 rounded-2xl glass-card border border-amber-500/30 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h5 class="text-sm font-black text-white flex items-center gap-2">
+                            <i class="fas fa-route text-amber-400"></i> COOKEE Roadmap
+                        </h5>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">4 Phases</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-gray-900/85 border-l-4 border-amber-400">
+                            <div class="font-bold text-amber-300">Phase 1 — Plan Launch &amp; Auto COKE Gift Distribution</div>
+                            <p class="text-gray-300 text-[11px] mt-0.5">Deploy plan contract on BSC, activate automatic COKE token gifts on deposits &amp; USDT retopups, and onboard early participants.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-900/85 border-l-4 border-amber-500">
+                            <div class="font-bold text-amber-400">Phase 2 — Community &amp; Binary Network Expansion</div>
+                            <p class="text-gray-300 text-[11px] mt-0.5">Grow left &amp; right referral teams, increase active token holders, and build daily ecosystem participation.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-900/85 border-l-4 border-emerald-400">
+                            <div class="font-bold text-emerald-300">Phase 3 — Liquidity Pool &amp; Market Readiness</div>
+                            <p class="text-gray-300 text-[11px] mt-0.5">Strengthen liquidity depth, verify smart contracts &amp; token transparency, and prepare trading pairs.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-900/85 border-l-4 border-cyan-400">
+                            <div class="font-bold text-cyan-300">Phase 4 — Future Exchange Trading Launch</div>
+                            <p class="text-gray-300 text-[11px] mt-0.5">Launch COKE trading on exchanges and scale long-term utility across the COOKEE ecosystem.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -332,12 +365,12 @@
                 <div class="p-4 rounded-2xl glass-card border border-amber-500/30 space-y-2.5 text-xs">
                     <h4 class="text-base font-black text-amber-400">Miscellaneous Info</h4>
                     <div class="p-3 rounded-xl bg-gray-900/85 border border-gray-800 space-y-1">
-                        <span class="font-bold text-white block">COKE Gift Cap Rule</span>
-                        <span class="text-gray-300">COKE gifts are sent automatically on qualifying USDT deposits &amp; USDT retopups, outside the 3x income cap.</span>
+                        <span class="font-bold text-white block">COKE Gift Rule</span>
+                        <span class="text-gray-300">Every deposit and USDT retopup grants proportional COKE gifts outside the 3x income cap.</span>
                     </div>
                     <div class="p-3 rounded-xl bg-gray-900/85 border border-gray-800 space-y-1">
                         <span class="font-bold text-white block">Wallet &amp; Network Tip</span>
-                        <span class="text-gray-300">Always keep a small amount of BNB in your wallet on BNB Smart Chain (Chain ID 56) for transaction gas fees.</span>
+                        <span class="text-gray-300">Keep BNB on BNB Smart Chain (Chain ID 56) for transaction gas fees.</span>
                     </div>
                     <div class="p-3 rounded-xl bg-gray-900/85 border border-gray-800 space-y-1">
                         <span class="font-bold text-white block">Add COKE to Wallet</span>
@@ -416,7 +449,10 @@
 
             <div class="flex items-center justify-between gap-3 border-t border-gray-800/80 pt-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold uppercase shrink-0">COKE 🍪</span>
+                    <img src="https://raw.githubusercontent.com/dimexscan-frontend/New-usdt/main/logo.png"
+                         alt="COKE"
+                         class="w-4 h-4 rounded object-cover border border-amber-400/40 shrink-0">
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold uppercase shrink-0">COKE</span>
                     <span class="font-mono text-xs text-amber-300 truncate">0x1a33C39149a0c1eba71161ee823536b6a8068a4A</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -437,25 +473,41 @@
                  class="w-full h-auto max-h-72 object-contain mx-auto block">
         </div>
 
-        <!-- Clean Highlighted Gift Box Directly Below Banner -->
-        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-2 border-amber-400/60 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-cyan-500/10 shadow-[0_0_28px_rgba(245,158,11,0.16)]">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">
-                        🎁
-                    </div>
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-black text-white">
-                            🎁 50 USDT Deposit Get 5 Lakh Cookee Tokens
-                        </h3>
-                        <p class="text-xs text-gray-300 mt-0.5">
-                            Every deposit gives you a gift • <span id="giftCalcLine" class="font-bold text-amber-300">50 USDT = 5,00,000 COKE</span>
-                        </p>
-                    </div>
+        <!-- Highlighted Gift Card with Interactive Input Box & Live Calculation -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 border-2 border-amber-400/60 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-cyan-500/10 shadow-[0_0_28px_rgba(245,158,11,0.16)] space-y-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">
+                    🎁
                 </div>
-                <div class="px-3.5 py-2 rounded-xl bg-gray-950/85 border border-amber-500/30 text-right shrink-0">
-                    <span class="text-[10px] text-gray-400 block uppercase">Gift Calculation</span>
-                    <span id="headerGiftResult" class="text-sm font-black text-amber-300">5,00,000 COKE</span>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-white leading-snug">
+                        <span class="gold-gradient-text">50 USDT Deposit Get 5 Lakh</span><br>
+                        <span class="text-white">Cookee Tokens</span>
+                    </h3>
+                    <p class="text-xs text-gray-300 mt-1">
+                        Every deposit gives you a gift
+                    </p>
+                </div>
+            </div>
+
+            <!-- Input Box on Left + Calculated Gift Value on Right -->
+            <div class="p-3.5 rounded-xl bg-gray-950/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-1">
+                    <span class="text-xs font-bold text-amber-400 shrink-0">USDT:</span>
+                    <input type="number"
+                           id="giftCardUsdInput"
+                           oninput="syncGiftFromCard()"
+                           min="1"
+                           step="1"
+                           value="50"
+                           placeholder="50"
+                           class="w-full max-w-[160px] bg-gray-900 border border-amber-500/40 rounded-lg px-3 py-2 text-sm font-black text-white focus:border-amber-400 focus:outline-none">
+                    <span id="giftCalcExpression" class="text-xs font-mono text-gray-300">× 10,000</span>
+                </div>
+
+                <div class="text-left sm:text-right shrink-0">
+                    <span class="text-[10px] text-gray-400 block uppercase font-bold">Gift Calculation</span>
+                    <span id="headerGiftResult" class="text-base font-black text-amber-300">5,00,000 COKE</span>
                 </div>
             </div>
         </div>
@@ -536,8 +588,7 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-xs text-gray-400 mb-1.5">Deposit Amount (USDT) — Min $<span class="min-dep-label">50</span></label>
-                        <input type="number" id="depositAmtInput" oninput="updateGiftCalculators()" min="50" step="0.01" placeholder="Enter USDT amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-amber-500 focus:outline-none">
-                        <p id="depositGiftCalcNote" class="text-[11px] text-amber-300 mt-1.5">🎁 Gift: 5,00,000 COKE (for 50 USDT)</p>
+                        <input type="number" id="depositAmtInput" oninput="syncGiftFromDeposit()" min="50" step="0.01" placeholder="Enter USDT amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-amber-500 focus:outline-none">
                     </div>
 
                     <!-- Shown ONLY when URL has NO ?ref= -->
@@ -588,8 +639,7 @@
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs text-gray-400 mb-1.5">Retopup Amount (USDT) — Min $<span class="min-dep-label">50</span></label>
-                        <input type="number" id="retopupAmtInput" oninput="updateGiftCalculators()" min="50" step="0.01" placeholder="Enter retopup amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-cyan-500 focus:outline-none">
-                        <p id="retopupGiftCalcNote" class="text-[11px] text-amber-300 mt-1.5">🎁 USDT Retopup Gift: 5,00,000 COKE (for 50 USDT)</p>
+                        <input type="number" id="retopupAmtInput" min="50" step="0.01" placeholder="Enter retopup amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-cyan-500 focus:outline-none">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -613,7 +663,6 @@
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Left Leg Box -->
                 <div class="glass-card rounded-2xl p-6 border-t-4 border-amber-500 space-y-4">
                     <div class="flex justify-between items-center">
                         <span class="text-sm font-bold text-amber-400 uppercase tracking-wider"><i class="fas fa-arrow-left"></i> Left Business</span>
@@ -632,7 +681,6 @@
                     </div>
                 </div>
 
-                <!-- Right Leg Box -->
                 <div class="glass-card rounded-2xl p-6 border-t-4 border-cyan-500 space-y-4">
                     <div class="flex justify-between items-center">
                         <span class="text-sm font-bold text-cyan-400 uppercase tracking-wider">Right Business <i class="fas fa-arrow-right"></i></span>
@@ -652,7 +700,6 @@
                 </div>
             </div>
 
-            <!-- Left & Right Referral Links + Direct Referrals List -->
             <div class="glass-panel rounded-2xl p-6 space-y-6 border border-amber-500/20">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -680,7 +727,6 @@
                     </div>
                 </div>
 
-                <!-- Direct Referrals (Left / Right) -->
                 <div class="pt-4 border-t border-gray-800 space-y-3">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <h4 class="text-sm font-bold text-white">Direct Referrals</h4>
@@ -707,15 +753,15 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div class="p-4 rounded-xl glass-card border border-gray-800 space-y-1">
-                    <span class="font-bold text-amber-400 block">🎁 Gift Rule</span>
-                    <span class="text-gray-300">50 USDT deposit = 5,00,000 COKE gift (1 USD = 10,000 COKE default).</span>
+                    <span class="font-bold text-amber-400 block">Gift Rule</span>
+                    <span class="text-gray-300">Every deposit &amp; USDT retopup grants proportional COKE gifts outside the 3x cap.</span>
                 </div>
                 <div class="p-4 rounded-xl glass-card border border-gray-800 space-y-1">
-                    <span class="font-bold text-cyan-300 block">📈 Growth Vision</span>
+                    <span class="font-bold text-cyan-300 block">Growth Vision</span>
                     <span class="text-gray-300">Community deposits &amp; liquidity expansion pave the way for future trading.</span>
                 </div>
                 <div class="p-4 rounded-xl glass-card border border-gray-800 space-y-1">
-                    <span class="font-bold text-emerald-300 block">✉️ Support</span>
+                    <span class="font-bold text-emerald-300 block">Support</span>
                     <span class="text-gray-300">Official email: <a href="mailto:info@cookee.site" class="text-amber-300 underline">info@cookee.site</a></span>
                 </div>
             </div>
@@ -777,29 +823,44 @@
             return n.toLocaleString('en-IN');
         }
 
-        function updateGiftCalculators() {
-            const depVal = Number(document.getElementById('depositAmtInput')?.value);
-            const effectiveDep = Number.isFinite(depVal) && depVal > 0 ? depVal : 50;
-            const depGift = effectiveDep * cokePerUsd;
-
-            document.getElementById('giftCalcLine').innerText =
-                `${effectiveDep} USDT = ${formatIndianNumber(depGift)} COKE`;
+        function renderGiftCalculation(usdAmount) {
+            const safeUsd = Number.isFinite(usdAmount) && usdAmount > 0 ? usdAmount : 0;
+            const totalGift = safeUsd * cokePerUsd;
+            document.getElementById('giftCalcExpression').innerText =
+                `× ${formatIndianNumber(cokePerUsd)}`;
             document.getElementById('headerGiftResult').innerText =
-                `${formatIndianNumber(depGift)} COKE`;
-            document.getElementById('depositGiftCalcNote').innerText =
-                `🎁 Gift: ${formatIndianNumber(depGift)} COKE (for ${effectiveDep} USDT)`;
+                `${formatIndianNumber(totalGift)} COKE`;
+        }
 
-            const retVal = Number(document.getElementById('retopupAmtInput')?.value);
-            const effectiveRet = Number.isFinite(retVal) && retVal > 0 ? retVal : 50;
-            const retGift = effectiveRet * cokePerUsd;
-            document.getElementById('retopupGiftCalcNote').innerText =
-                `🎁 USDT Retopup Gift: ${formatIndianNumber(retGift)} COKE (for ${effectiveRet} USDT)`;
+        function syncGiftFromCard() {
+            const cardInput = document.getElementById('giftCardUsdInput');
+            const val = Number(cardInput?.value);
+            if (!cardInput.value.trim()) {
+                renderGiftCalculation(0);
+                return;
+            }
+            const safeVal = Number.isFinite(val) && val >= 0 ? val : 50;
+            document.getElementById('depositAmtInput').value = cardInput.value;
+            renderGiftCalculation(safeVal);
+        }
+
+        function syncGiftFromDeposit() {
+            const depInput = document.getElementById('depositAmtInput');
+            const cardInput = document.getElementById('giftCardUsdInput');
+            if (!depInput.value.trim()) {
+                cardInput.value = '';
+                renderGiftCalculation(0);
+                return;
+            }
+            cardInput.value = depInput.value;
+            const val = Number(depInput.value);
+            renderGiftCalculation(Number.isFinite(val) && val >= 0 ? val : 50);
         }
 
         window.addEventListener('load', () => {
             initParticleCanvas();
             checkUrlReferral();
-            updateGiftCalculators();
+            renderGiftCalculation(50);
         });
 
         function openSideMenu(defaultTab = 'about') {
@@ -1006,7 +1067,9 @@
                 minDepositUSDT = parseAmt(minDepWei);
                 minWithdrawUSDT = parseAmt(minWdWei);
                 cokePerUsd = Number(cokeRateBn.toString()) || 10000;
-                updateGiftCalculators();
+
+                const currentCardVal = Number(document.getElementById('giftCardUsdInput')?.value);
+                renderGiftCalculation(Number.isFinite(currentCardVal) && currentCardVal >= 0 ? currentCardVal : 50);
 
                 document.querySelectorAll('.min-dep-label').forEach(el => el.innerText = minDepositUSDT);
                 document.querySelectorAll('.min-wd-label').forEach(el => el.innerText = minWithdrawUSDT);
@@ -1103,7 +1166,6 @@
                 setStatusBox('depositStatusMsg', `✅ Deposit successful!\nTX: ${tx.hash}`);
                 showToast('Deposit Successful', 'Your USDT deposit is now active!', 'success');
                 document.getElementById('depositAmtInput').value = '';
-                updateGiftCalculators();
                 await refreshDashboard();
             } catch (err) {
                 const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Deposit failed.');
@@ -1165,7 +1227,6 @@
                 setStatusBox('withdrawStatusMsg', `✅ Retopup From Balance successful!\nTX: ${tx.hash}`);
                 showToast('Retopup Done', 'Retopup from balance completed!', 'success');
                 document.getElementById('retopupAmtInput').value = '';
-                updateGiftCalculators();
                 await refreshDashboard();
             } catch (err) {
                 const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Retopup failed.');
@@ -1200,7 +1261,6 @@
                 setStatusBox('withdrawStatusMsg', `✅ Retopup With USDT successful!\nTX: ${tx.hash}`);
                 showToast('Retopup Done', 'Retopup with USDT completed!', 'success');
                 document.getElementById('retopupAmtInput').value = '';
-                updateGiftCalculators();
                 await refreshDashboard();
             } catch (err) {
                 const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Retopup failed.');
