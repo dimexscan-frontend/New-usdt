@@ -1,1118 +1,859 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DimeX Binary — USDT Staking Terminal</title>
-  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
-  <script src="/dash/appkit-globals.js"></script>
-  <style>
-    :root {
-      --bg-0: #050811;
-      --bg-1: #0a1020;
-      --card: rgba(13, 21, 38, 0.88);
-      --card-hi: rgba(20, 32, 58, 0.92);
-      --line: rgba(148, 163, 184, 0.14);
-      --line-glow: rgba(16, 185, 129, 0.35);
-      --txt: #f8fafc;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --cyan: #06b6d4;
-      --cyan-bright: #22d3ee;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DimeX Chain (DMXC) - Web3 Investor Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#F59E0B',
+                            amber: '#D97706',
+                            cyan: '#06B6D4',
+                            dark: '#0B0F17',
+                            card: 'rgba(17, 24, 39, 0.75)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ethers.js for Web3 Integration -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        body {
+            background-color: #070A10;
+            color: #F3F4F6;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
 
-    body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(900px 420px at 15% -5%, rgba(16, 185, 129, 0.16), transparent 60%),
-        radial-gradient(850px 420px at 88% 0%, rgba(6, 182, 212, 0.15), transparent 60%),
-        var(--bg-0);
-      color: var(--txt);
-      min-height: 100vh;
-      padding: 18px 14px 64px;
-    }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
 
-    .wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+        .glass-card:hover {
+            border-color: rgba(245, 158, 11, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.15);
+        }
 
-    /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 15px 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; filter: blur(20px); }
+            50% { opacity: 0.8; filter: blur(30px); }
+        }
+        .glow-bg {
+            animation: pulseGlow 6s infinite ease-in-out;
+        }
 
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--emerald), var(--cyan));
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      color: #031316;
-      font-size: 18px;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
-    }
-
-    .brand-title {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .chain-pill {
-      background: rgba(16, 185, 129, 0.12);
-      color: var(--emerald-bright);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Contract Strip */
-    .contract-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.11), rgba(6, 182, 212, 0.09));
-      border: 1px solid var(--line-glow);
-      border-radius: 16px;
-      padding: 12px 18px;
-      margin-bottom: 18px;
-    }
-
-    .c-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--emerald-bright);
-      text-transform: uppercase;
-    }
-
-    .c-addr {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      color: #e2e8f0;
-      word-break: break-all;
-      margin-top: 2px;
-    }
-
-    /* Buttons */
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-
-    .btn:active {
-      transform: scale(0.99);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      color: #031c14;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-emerald:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
-    .btn-cyan {
-      background: linear-gradient(135deg, var(--cyan), #0284c7);
-      color: #031720;
-    }
-
-    .btn-amber {
-      background: linear-gradient(135deg, var(--amber), #d97706);
-      color: #1f1202;
-    }
-
-    .btn-dark {
-      background: var(--card-hi);
-      color: var(--txt);
-      border: 1px solid var(--line);
-    }
-
-    .btn-dark:hover:not(:disabled) {
-      border-color: rgba(148, 163, 184, 0.35);
-    }
-
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 12px;
-      border-radius: 9px;
-    }
-
-    /* Top Stats Grid */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .metric {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 15px 17px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .metric::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.55), rgba(6, 182, 212, 0.55), transparent);
-    }
-
-    .m-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-    }
-
-    .m-val {
-      font-size: 21px;
-      font-weight: 800;
-      margin-top: 7px;
-      color: #ffffff;
-    }
-
-    .m-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    /* Cap Progress */
-    .cap-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 18px;
-    }
-
-    .cap-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 9px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .track {
-      width: 100%;
-      height: 10px;
-      background: rgba(30, 41, 59, 0.9);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--emerald), var(--cyan-bright));
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Main Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .panel {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 20px;
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(6, 182, 212, 0.14);
-      color: var(--cyan-bright);
-      border: 1px solid rgba(6, 182, 212, 0.28);
-    }
-
-    .form-group {
-      margin-bottom: 13px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .input {
-      width: 100%;
-      background: var(--bg-1);
-      border: 1px solid var(--line);
-      color: var(--txt);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.18s ease;
-    }
-
-    .input:focus {
-      border-color: var(--emerald);
-    }
-
-    .locked-ref-box {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 12px;
-    }
-
-    .locked-ref-addr {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--emerald-bright);
-      font-size: 12px;
-      word-break: break-all;
-      margin-top: 4px;
-    }
-
-    .ref-link-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .claim-box {
-      background: var(--bg-1);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .claim-amt {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--emerald-bright);
-      margin-top: 2px;
-    }
-
-    .legs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .leg-card {
-      background: var(--bg-1);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px;
-    }
-
-    .leg-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--cyan-bright);
-      margin-bottom: 9px;
-    }
-
-    .leg-line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-
-    .leg-line span:first-child {
-      color: var(--muted);
-    }
-
-    .member-list {
-      max-height: 175px;
-      overflow-y: auto;
-      border-radius: 12px;
-      background: var(--bg-1);
-      border: 1px solid var(--line);
-    }
-
-    .member-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-    }
-
-    .member-row:last-child {
-      border-bottom: none;
-    }
-
-    .log-box {
-      margin-top: 11px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.28);
-      color: #cffafe;
-      display: none;
-      white-space: pre-line;
-      word-break: break-all;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 9999;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      display: none;
-    }
-  </style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #070A10; }
+        ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+    </style>
 </head>
-<body>
-  <div class="wrap">
-    <!-- Top Header -->
-    <header class="header">
-      <div class="brand-row">
-        <div class="brand-logo">D</div>
-        <div>
-          <div class="brand-title">DimeX USDT Binary Vault</div>
-          <div class="brand-sub">Pure BEP-20 USDT Staking • Extreme Binary Matching</div>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span class="chain-pill">BSC Mainnet • 56</span>
-        <button id="walletBtn" class="btn btn-emerald" onclick="connectWallet()">🔗 Connect Wallet</button>
-      </div>
-    </header>
+<body class="relative min-h-screen selection:bg-amber-500 selection:text-black">
 
-    <!-- Contract Address Bar -->
-    <div class="contract-bar">
-      <div>
-        <div class="c-label">Smart Contract Address</div>
-        <div class="c-addr">0x27fAfAC8F116E62f6a64845ec98c78D2a240762d</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-dark btn-sm" onclick="copyValue('0x27fAfAC8F116E62f6a64845ec98c78D2a240762d', 'Contract address copied')">📋 Copy</button>
-        <button class="btn btn-cyan btn-sm" onclick="window.open('https://bscscan.com/address/0x27fAfAC8F116E62f6a64845ec98c78D2a240762d', '_blank')">↗ BscScan</button>
-      </div>
+    <!-- Canvas Background -->
+    <canvas id="particleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <div class="fixed top-1/4 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full glow-bg pointer-events-none z-0"></div>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-32 opacity-0 transition-all duration-300 max-w-sm w-full p-4 rounded-xl glass-panel border border-amber-500/30 flex items-center space-x-3 shadow-2xl">
+        <div id="toastIcon" class="text-amber-400 text-2xl"><i class="fas fa-info-circle"></i></div>
+        <div class="flex-1">
+            <h4 id="toastTitle" class="text-sm font-bold text-white">Notification</h4>
+            <p id="toastMessage" class="text-xs text-gray-300">Action status updated.</p>
+        </div>
+        <button onclick="closeToast()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
     </div>
 
-    <!-- Top Dashboard Stats -->
-    <section class="metrics-grid">
-      <div class="metric">
-        <div class="m-title">Total Deposit</div>
-        <div class="m-val" id="mTotalDeposit">$0.00</div>
-        <div class="m-sub">USDT Staked</div>
-      </div>
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-b border-amber-500/20 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-3">
+                <img src="https://raw.githubusercontent.com/dimexchain-coder/native/main/dimex-logo-512x512-removebg-preview.png" 
+                     alt="DimeX Logo" class="h-11 w-11 object-contain drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]">
+                <div class="flex flex-col">
+                    <span class="text-2xl font-black tracking-wider gold-gradient-text">DimeX<span class="text-cyan-400">CHAIN</span></span>
+                    <span class="text-[10px] text-gray-400 tracking-widest uppercase">Web3 Investor Portal</span>
+                </div>
+            </a>
 
-      <div class="metric">
-        <div class="m-title">ROI Earned</div>
-        <div class="m-val" id="mRoi">$0.00</div>
-        <div class="m-sub" id="mRoiSub">Settled: $0.00 • Live: $0.0000</div>
-      </div>
-
-      <div class="metric">
-        <div class="m-title">Direct Referral Income</div>
-        <div class="m-val" id="mDirectIncome">$0.00</div>
-        <div class="m-sub">Direct Sponsor Bonus</div>
-      </div>
-
-      <div class="metric">
-        <div class="m-title">Binary Total Business</div>
-        <div class="m-val" id="mBinaryBusiness">$0.00</div>
-        <div class="m-sub" id="mBinaryBonusSub">Binary Pair Earned: $0.00</div>
-      </div>
-
-      <div class="metric">
-        <div class="m-title">Total Direct Business</div>
-        <div class="m-val" id="mDirectBusiness">$0.00</div>
-        <div class="m-sub">Direct Team Volume</div>
-      </div>
-
-      <div class="metric">
-        <div class="m-title">Claimable / Earned</div>
-        <div class="m-val" id="mClaimable">$0.00</div>
-        <div class="m-sub" id="mTotalEarnedSub">Total Claimed: $0.00</div>
-      </div>
-    </section>
-
-    <!-- Income Cap Bar -->
-    <section class="cap-card">
-      <div class="cap-top">
-        <span>Income Cap Utilization (<strong id="capMultiplierTxt">3x</strong>)</span>
-        <span id="capRatioTxt">$0.00 / $0.00 (0.0%)</span>
-      </div>
-      <div class="track">
-        <div id="capFill" class="fill"></div>
-      </div>
-    </section>
-
-    <!-- Deposit Box + Withdraw & Retopup Box -->
-    <section class="grid-2">
-      <!-- Deposit / Create ID -->
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Deposit / Create ID</div>
-          <span class="tag">Min $<span class="min-dep-val">50</span> USDT</span>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Deposit Amount (USDT) — Min $<span class="min-dep-val">50</span></label>
-          <input id="depAmount" type="number" min="50" step="0.01" placeholder="50.00" class="input" />
-        </div>
-
-        <!-- Shown ONLY when URL has NO ?ref= -->
-        <div id="manualRefGroup" class="form-group">
-          <label class="form-label">Referrer Address (Optional)</label>
-          <input id="manualRefInput" type="text" placeholder="0x... (optional)" class="input" />
-        </div>
-
-        <!-- Shown ONLY when URL HAS ?ref= -->
-        <div id="lockedRefGroup" class="form-group" style="display:none;">
-          <label class="form-label">Referral Link Applied (<span id="lockedSideLabel">Left</span>)</label>
-          <div class="locked-ref-box">
-            <div style="font-size:11px; color:var(--muted);">Referrer Wallet</div>
-            <div id="lockedRefAddr" class="locked-ref-addr">--</div>
-          </div>
-        </div>
-
-        <button id="depositBtn" class="btn btn-emerald" style="width:100%;" onclick="onDeposit()">
-          Approve &amp; Deposit USDT
-        </button>
-
-        <div id="depositLog" class="log-box"></div>
-
-        <!-- Left & Right Referral Links Only -->
-        <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line);">
-          <div class="form-group">
-            <label class="form-label">Left Referral Link</label>
-            <div class="ref-link-row">
-              <input id="leftRefLink" type="text" readonly placeholder="Connect wallet for Left link" class="input" />
-              <button class="btn btn-dark btn-sm" onclick="copyInput('leftRefLink', 'Left referral link copied')">Copy</button>
+            <!-- Wallet Buttons -->
+            <div class="flex items-center space-x-4">
+                <div id="walletBalances" class="hidden sm:flex flex-col text-right text-xs bg-gray-900/60 px-3 py-1.5 rounded-lg border border-gray-800">
+                    <span class="text-cyan-400 font-semibold"><span id="usdtBal">0.00</span> USDT</span>
+                    <span class="text-amber-400 font-semibold"><span id="bnbBal">0.000</span> BNB</span>
+                </div>
+                
+                <button id="connectBtn" onclick="connectWallet()" class="relative group px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
+                    <i class="fas fa-wallet text-black"></i>
+                    <span id="btnText">Connect Wallet</span>
+                </button>
             </div>
-          </div>
+        </div>
+    </header>
 
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">Right Referral Link</label>
-            <div class="ref-link-row">
-              <input id="rightRefLink" type="text" readonly placeholder="Connect wallet for Right link" class="input" />
-              <button class="btn btn-dark btn-sm" onclick="copyInput('rightRefLink', 'Right referral link copied')">Copy</button>
+    <!-- Main Workspace -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
+        
+        <!-- Contract Address Strip -->
+        <div class="glass-panel rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border border-amber-500/25">
+            <div>
+                <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold">Active Binary Plan Contract (BSC Mainnet)</span>
+                <p class="font-mono text-xs sm:text-sm text-white break-all mt-0.5">0x27fAfAC8F116E62f6a64845ec98c78D2a240762d</p>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Withdraw & Retopup -->
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Withdraw &amp; Retopup</div>
-          <span class="tag">Min Withdraw $<span class="min-wd-val">5</span></span>
-        </div>
-
-        <div class="claim-box">
-          <div>
-            <div style="font-size:11px; color:var(--muted); font-weight:700;">CLAIMABLE BALANCE</div>
-            <div id="claimAvailAmt" class="claim-amt">$0.00</div>
-            <div style="font-size:11px; color:var(--muted);">Minimum withdrawal: $<span class="min-wd-val">5</span> USDT</div>
-          </div>
-          <button id="claimBtn" class="btn btn-emerald" onclick="onClaim()">Claim USDT</button>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Retopup Amount (USDT) — Min $<span class="min-dep-val">50</span></label>
-          <input id="retopAmt" type="number" min="50" step="0.01" placeholder="50.00" class="input" />
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <button class="btn btn-cyan" onclick="onRetopupFromClaim()">Retopup From Claim</button>
-          <button class="btn btn-amber" onclick="onRetopupWithUSDT()">Retopup With USDT</button>
-        </div>
-
-        <div id="withdrawLog" class="log-box"></div>
-      </div>
-    </section>
-
-    <!-- Binary Carry Forward & Left/Right Referrals -->
-    <section class="grid-2">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Binary Business &amp; Carry Forward</div>
-          <button class="btn btn-dark btn-sm" onclick="refreshDashboard()">↻ Refresh</button>
-        </div>
-
-        <div class="legs-grid">
-          <div class="leg-card">
-            <div class="leg-title">Left Leg</div>
-            <div class="leg-line"><span>Left Business:</span><strong id="leftBusTxt">$0.00</strong></div>
-            <div class="leg-line"><span>Carry Forward:</span><strong style="color:var(--emerald-bright);" id="leftCarryTxt">$0.00</strong></div>
-            <div class="leg-line"><span>Left Referrals:</span><strong id="leftRefCount">0</strong></div>
-          </div>
-
-          <div class="leg-card">
-            <div class="leg-title">Right Leg</div>
-            <div class="leg-line"><span>Right Business:</span><strong id="rightBusTxt">$0.00</strong></div>
-            <div class="leg-line"><span>Carry Forward:</span><strong style="color:var(--cyan-bright);" id="rightCarryTxt">$0.00</strong></div>
-            <div class="leg-line"><span>Right Referrals:</span><strong id="rightRefCount">0</strong></div>
-          </div>
-        </div>
-
-        <div style="font-size:12px; color:var(--muted);">
-          Sponsor: <span id="sponsorTxt" style="font-family:monospace; color:var(--txt);">--</span> •
-          Placement Parent: <span id="parentTxt" style="font-family:monospace; color:var(--txt);">--</span>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Left &amp; Right Referrals</div>
-          <div style="display:flex; gap:6px;">
-            <button id="btnTabLeft" class="btn btn-emerald btn-sm" onclick="selectRefView('LEFT')">Left</button>
-            <button id="btnTabRight" class="btn btn-dark btn-sm" onclick="selectRefView('RIGHT')">Right</button>
-          </div>
-        </div>
-
-        <div id="refMembersBox" class="member-list">
-          <div style="padding:12px; font-size:12px; color:var(--muted);">Connect wallet to view referrals.</div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const CHAIN_ID = 56;
-    const CONTRACT_ADDR = "0x27fAfAC8F116E62f6a64845ec98c78D2a240762d";
-    const USDT_ADDR = "0x55d398326f99059fF775485246999027B3197955";
-    const FALLBACK_REF = "0x53ba2d865be750d0e2d4d01bcb0a46ec1684c46b";
-
-    const CONTRACT_ABI = [
-      "function owner() view returns (address)",
-      "function minDepositUSDT() view returns (uint256)",
-      "function minWithdrawalUSDT() view returns (uint256)",
-      "function incomeCapMultiplier() view returns (uint256)",
-      "function directSponsor(address) view returns (address)",
-      "function placementParent(address) view returns (address)",
-      "function placementSide(address) view returns (uint8)",
-      "function leftReferrals(address, uint256) view returns (address)",
-      "function rightReferrals(address, uint256) view returns (address)",
-      "function users(address) view returns (bool registered, uint256 totalDeposited, uint256 totalLeftBusiness, uint256 totalRightBusiness, uint256 extremeLeftVol, uint256 extremeRightVol, uint256 totalDirectBusiness, uint256 roiAccrued, uint256 directAccrued, uint256 binaryAccrued, uint256 totalAccrued, uint256 claimableBalance, uint256 totalEarned, bool capped)",
-      "function getTotalCapLimit(address _user) view returns (uint256)",
-      "function getLivePendingRoi(address _user) view returns (uint256)",
-      "function stake(uint256 _amount, address _referrer, uint8 _side) external",
-      "function retopupFromClaim(uint256 _amount, uint8 _side) external",
-      "function retopupWithUSDT(uint256 _amount, uint8 _side) external",
-      "function claim() external"
-    ];
-
-    const ERC20_ABI = [
-      "function approve(address spender, uint256 amount) external returns (bool)",
-      "function allowance(address owner, address spender) external view returns (uint256)",
-      "function balanceOf(address account) external view returns (uint256)"
-    ];
-
-    let provider, signer, accountAddr, stakingContract, usdtToken;
-    let urlRefAddr = null;
-    let urlRefSide = 1; // 1 = Left, 2 = Right
-    let currentRefView = "LEFT";
-    let minDeposit = 50;
-    let minWithdraw = 5;
-    let txLocked = false;
-
-    const toNum = (wei) => Number(ethers.utils.formatUnits(wei || 0, 18));
-    const usd = (n) => `$${Number(n || 0).toFixed(2)}`;
-    const shortAddr = (a) => (a && ethers.utils.isAddress(a) ? `${a.slice(0, 6)}...${a.slice(-4)}` : "--");
-
-    function toast(msg, color = "#10b981") {
-      const el = document.getElementById("toast");
-      el.innerText = msg;
-      el.style.borderColor = color;
-      el.style.display = "block";
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = "none"; }, 3000);
-    }
-
-    function setLog(id, text) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.style.display = text ? "block" : "none";
-      el.innerText = text || "";
-    }
-
-    function copyValue(text, label) {
-      if (!text) return;
-      navigator.clipboard?.writeText(text);
-      toast(label || "Copied");
-    }
-
-    function copyInput(inputId, label) {
-      const val = document.getElementById(inputId)?.value;
-      if (!val) return toast("Connect wallet first", "#f43f5e");
-      copyValue(val, label);
-    }
-
-    function parseReferralFromURL() {
-      const params = new URLSearchParams(window.location.search);
-      const refParam = (params.get("ref") || "").trim();
-      const sideParam = Number(params.get("side"));
-
-      urlRefSide = sideParam === 2 ? 2 : 1;
-
-      if (refParam && ethers.utils.isAddress(refParam)) {
-        urlRefAddr = ethers.utils.getAddress(refParam);
-        document.getElementById("manualRefGroup").style.display = "none";
-        document.getElementById("lockedRefGroup").style.display = "block";
-        document.getElementById("lockedRefAddr").innerText = urlRefAddr;
-        document.getElementById("lockedSideLabel").innerText = urlRefSide === 2 ? "Right Link" : "Left Link";
-      } else {
-        urlRefAddr = null;
-        document.getElementById("manualRefGroup").style.display = "block";
-        document.getElementById("lockedRefGroup").style.display = "none";
-      }
-    }
-
-    function buildMyReferralLinks() {
-      if (!accountAddr) return;
-      const base = `${window.location.origin}${window.location.pathname}?ref=${accountAddr}`;
-      document.getElementById("leftRefLink").value = `${base}&side=1`;
-      document.getElementById("rightRefLink").value = `${base}&side=2`;
-    }
-
-    async function pickProvider() {
-      if (window.ethereum) return window.ethereum;
-      if (typeof appKit !== "undefined" && typeof getAccount === "function" && typeof getConnections === "function" && typeof wagmiAdapter !== "undefined") {
-        const acc = getAccount(wagmiAdapter.wagmiConfig);
-        if (acc?.isConnected && acc?.address) {
-          const conns = getConnections(wagmiAdapter.wagmiConfig);
-          const match = conns.find(c => c.accounts.some(a => a.toLowerCase() === acc.address.toLowerCase()));
-          if (match?.connector?.getProvider) return await match.connector.getProvider();
-        }
-      }
-      return null;
-    }
-
-    async function connectWallet() {
-      try {
-        let raw = await pickProvider();
-        if (!raw && typeof appKit !== "undefined") {
-          await appKit.open();
-          raw = await pickProvider();
-        }
-        if (!raw) {
-          toast("Wallet not detected", "#f43f5e");
-          return false;
-        }
-
-        provider = new ethers.providers.Web3Provider(raw, "any");
-        if (raw.request) {
-          await raw.request({ method: "eth_requestAccounts" });
-          const net = await provider.getNetwork();
-          if (net.chainId !== CHAIN_ID) {
-            await raw.request({
-              method: "wallet_switchEthereumChain",
-              params: [{ chainId: "0x38" }]
-            });
-            provider = new ethers.providers.Web3Provider(raw, "any");
-          }
-        }
-
-        signer = provider.getSigner();
-        accountAddr = await signer.getAddress();
-        stakingContract = new ethers.Contract(CONTRACT_ADDR, CONTRACT_ABI, signer);
-        usdtToken = new ethers.Contract(USDT_ADDR, ERC20_ABI, signer);
-
-        const bnbWei = await provider.getBalance(accountAddr);
-        const btn = document.getElementById("walletBtn");
-        btn.innerText = `${shortAddr(accountAddr)} • ${Number(ethers.utils.formatEther(bnbWei)).toFixed(3)} BNB`;
-        btn.classList.remove("btn-emerald");
-        btn.classList.add("btn-cyan");
-
-        buildMyReferralLinks();
-        await refreshDashboard();
-        toast("Connected to BSC Mainnet");
-        return true;
-      } catch (e) {
-        console.error(e);
-        toast(e?.reason || e?.message || "Wallet connection failed", "#f43f5e");
-        return false;
-      }
-    }
-
-    async function ensureWallet() {
-      if (!stakingContract || !signer || !accountAddr) {
-        return await connectWallet();
-      }
-      return true;
-    }
-
-    async function loadReferralsBySide(sideKey) {
-      const box = document.getElementById("refMembersBox");
-      const addresses = [];
-      let i = 0;
-      try {
-        while (i < 250) {
-          const member = sideKey === "LEFT"
-            ? await stakingContract.leftReferrals(accountAddr, i)
-            : await stakingContract.rightReferrals(accountAddr, i);
-          addresses.push(member);
-          i++;
-        }
-      } catch (_) {}
-
-      if (sideKey === "LEFT") document.getElementById("leftRefCount").innerText = addresses.length;
-      if (sideKey === "RIGHT") document.getElementById("rightRefCount").innerText = addresses.length;
-
-      if (currentRefView === sideKey) {
-        if (!addresses.length) {
-          box.innerHTML = `<div style="padding:12px; font-size:12px; color:var(--muted);">No ${sideKey.toLowerCase()} referrals found.</div>`;
-        } else {
-          box.innerHTML = addresses.map((addr, idx) => `
-            <div class="member-row">
-              <span>#${idx + 1} • ${addr}</span>
-              <span style="color:var(--emerald-bright); cursor:pointer;" onclick="copyValue('${addr}', 'Address copied')">Copy</span>
+            <div class="flex items-center gap-2">
+                <button onclick="copyText('0x27fAfAC8F116E62f6a64845ec98c78D2a240762d', 'Contract address copied!')" class="px-3.5 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs font-bold text-gray-200 flex items-center gap-1.5">
+                    <i class="fas fa-copy text-amber-400"></i> Copy
+                </button>
+                <a href="https://bscscan.com/address/0x27fAfAC8F116E62f6a64845ec98c78D2a240762d" target="_blank" class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                    <i class="fas fa-external-link-alt"></i> BscScan
+                </a>
             </div>
-          `).join("");
+        </div>
+
+        <!-- Welcome Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-gray-800">
+            <div>
+                <h2 class="text-3xl font-extrabold text-white">Web3 Investor Dashboard</h2>
+                <p class="text-xs text-gray-400">USDT Binary Staking, Direct Referral Rewards, Carry Forward &amp; Claim / Retopup</p>
+            </div>
+            <button onclick="refreshDashboard()" class="px-4 py-2.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-amber-500/30 text-amber-400 text-xs font-bold transition-all flex items-center gap-2">
+                <i class="fas fa-rotate-right"></i> Refresh Data
+            </button>
+        </div>
+
+        <!-- Stat Overview Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-amber-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-gray-400 uppercase">Total Deposit</span>
+                    <i class="fas fa-lock text-amber-400"></i>
+                </div>
+                <p class="text-2xl font-black text-white" id="userTotalDeposit">0.00 USDT</p>
+                <p class="text-[10px] text-gray-400 mt-1">Total Staked in Plan</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-cyan-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-gray-400 uppercase">ROI (Settled + Live)</span>
+                    <i class="fas fa-sync fa-spin text-cyan-400"></i>
+                </div>
+                <p class="text-2xl font-black text-cyan-400" id="userTotalRoi">0.0000 USDT</p>
+                <p class="text-[10px] text-gray-400 mt-1" id="roiDetailSub">Accrued: 0.00 | Live: 0.0000</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-emerald-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-gray-400 uppercase">Direct Referral Bonus</span>
+                    <i class="fas fa-user-plus text-emerald-400"></i>
+                </div>
+                <p class="text-2xl font-black text-emerald-400" id="userDirectBonus">0.00 USDT</p>
+                <p class="text-[10px] text-gray-400 mt-1" id="directBusinessSub">Direct Business: 0.00 USDT</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-purple-500">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs text-gray-400 uppercase">Binary Bonus &amp; Cap</span>
+                    <i class="fas fa-sitemap text-purple-400"></i>
+                </div>
+                <p class="text-2xl font-black text-purple-400" id="userBinaryBonus">0.00 USDT</p>
+                <p class="text-[10px] text-gray-400 mt-1" id="capSummarySub">Earned: 0.00 / Cap: 0.00 USDT</p>
+            </div>
+        </div>
+
+        <!-- Deposit / Create ID + Withdraw & Retopup -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Deposit / Create ID Box -->
+            <div class="glass-card rounded-3xl p-6 sm:p-7 border border-amber-500/30 space-y-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold border border-amber-500/30">New ID / Stake</span>
+                        <h3 class="text-2xl font-black text-white mt-2">Deposit USDT</h3>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-black text-amber-400">Min $<span class="min-dep-label">50</span></p>
+                        <p class="text-[10px] text-gray-400 uppercase">Minimum Deposit</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">Deposit Amount (USDT) — Min $<span class="min-dep-label">50</span></label>
+                        <input type="number" id="depositAmtInput" min="50" step="0.01" placeholder="Enter USDT amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-amber-500 focus:outline-none">
+                    </div>
+
+                    <!-- Shown ONLY when URL has NO ?ref= -->
+                    <div id="manualRefContainer">
+                        <label class="block text-xs text-gray-400 mb-1.5">Referrer Address (Optional)</label>
+                        <input type="text" id="manualRefInput" placeholder="0x... (optional)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-xs text-white font-mono focus:border-amber-500 focus:outline-none">
+                    </div>
+
+                    <!-- Shown ONLY when URL HAS ?ref= -->
+                    <div id="lockedRefContainer" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-emerald-300 font-bold">Referral Link Active</span>
+                            <span id="lockedRefSideBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono text-[10px]">Left</span>
+                        </div>
+                        <p id="lockedRefAddress" class="font-mono text-xs text-white break-all mt-1.5">--</p>
+                    </div>
+                </div>
+
+                <button id="depositBtn" onclick="executeDeposit()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all">
+                    Approve &amp; Deposit USDT
+                </button>
+
+                <div id="depositStatusMsg" class="hidden p-3 rounded-xl bg-gray-900/90 border border-cyan-500/30 text-xs text-cyan-200 whitespace-pre-line break-all"></div>
+            </div>
+
+            <!-- Withdraw & Retopup Box -->
+            <div class="glass-card rounded-3xl p-6 sm:p-7 border border-cyan-500/30 space-y-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/30">Payout &amp; Compound</span>
+                        <h3 class="text-2xl font-black text-white mt-2">Withdraw &amp; Retopup</h3>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-black text-cyan-400">Min $<span class="min-wd-label">5</span></p>
+                        <p class="text-[10px] text-gray-400 uppercase">Minimum Withdraw</p>
+                    </div>
+                </div>
+
+                <!-- Claimable Balance & Withdraw -->
+                <div class="p-4 rounded-2xl bg-gray-900/80 border border-gray-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <span class="text-[10px] uppercase text-emerald-400 font-bold tracking-wider">Claimable Balance</span>
+                        <p class="text-2xl font-black text-white mt-0.5" id="claimableBalanceDisplay">0.00 USDT</p>
+                        <p class="text-[10px] text-gray-400">Minimum withdrawal: $<span class="min-wd-label">5</span> USDT</p>
+                    </div>
+                    <button id="claimBtn" onclick="executeClaim()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all w-full sm:w-auto justify-center">
+                        Claim USDT
+                    </button>
+                </div>
+
+                <!-- Retopup Input & Buttons -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1.5">Retopup Amount (USDT) — Min $<span class="min-dep-label">50</span></label>
+                        <input type="number" id="retopupAmtInput" min="50" step="0.01" placeholder="Enter retopup amount (min 50)" class="w-full bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-cyan-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="executeRetopupFromClaim()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-black font-bold text-xs shadow-lg shadow-cyan-500/20 transition-all">
+                            Retopup From Claim
+                        </button>
+                        <button onclick="executeRetopupWithUSDT()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs shadow-lg shadow-amber-500/20 transition-all">
+                            Retopup With USDT
+                        </button>
+                    </div>
+                </div>
+
+                <div id="withdrawStatusMsg" class="hidden p-3 rounded-xl bg-gray-900/90 border border-amber-500/30 text-xs text-amber-200 whitespace-pre-line break-all"></div>
+            </div>
+        </section>
+
+        <!-- Binary Carry Forward & Left / Right Referrals -->
+        <section class="space-y-6">
+            <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                <i class="fas fa-sitemap text-cyan-400"></i> Binary Business, Carry Forward &amp; Referrals
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Left Leg Box -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-amber-500 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-amber-400 uppercase tracking-wider"><i class="fas fa-arrow-left"></i> Left Business</span>
+                        <span class="text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-mono">Left Leg</span>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl font-black text-white" id="leftBusinessDisplay">0.00 USDT</p>
+                        <div class="flex justify-between text-xs text-gray-400 border-t border-gray-800 pt-2.5">
+                            <span>Carry Forward:</span>
+                            <span class="text-amber-400 font-bold" id="leftCarryDisplay">0.00 USDT</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>Left Referrals Count:</span>
+                            <span class="text-white font-bold" id="leftRefCountDisplay">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Leg Box -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-cyan-500 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-cyan-400 uppercase tracking-wider">Right Business <i class="fas fa-arrow-right"></i></span>
+                        <span class="text-xs px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-mono">Right Leg</span>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl font-black text-white" id="rightBusinessDisplay">0.00 USDT</p>
+                        <div class="flex justify-between text-xs text-gray-400 border-t border-gray-800 pt-2.5">
+                            <span>Carry Forward:</span>
+                            <span class="text-cyan-400 font-bold" id="rightCarryDisplay">0.00 USDT</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>Right Referrals Count:</span>
+                            <span class="text-white font-bold" id="rightRefCountDisplay">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Left & Right Referral Links + Direct Referrals List -->
+            <div class="glass-panel rounded-2xl p-6 space-y-6 border border-amber-500/20">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-amber-400 mb-1.5">
+                            <i class="fas fa-link mr-1"></i> Left Referral Link
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="leftRefLinkInput" readonly value="Connect wallet to generate Left link..." class="flex-1 bg-gray-900/90 border border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-amber-300 font-mono focus:outline-none">
+                            <button onclick="copyFromInput('leftRefLinkInput', 'Left referral link copied!')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-all">
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-cyan-400 mb-1.5">
+                            <i class="fas fa-link mr-1"></i> Right Referral Link
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="rightRefLinkInput" readonly value="Connect wallet to generate Right link..." class="flex-1 bg-gray-900/90 border border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-cyan-300 font-mono focus:outline-none">
+                            <button onclick="copyFromInput('rightRefLinkInput', 'Right referral link copied!')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition-all">
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct Referrals (Left / Right) -->
+                <div class="pt-4 border-t border-gray-800 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h4 class="text-sm font-bold text-white">Direct Referrals</h4>
+                        <div class="flex gap-2">
+                            <button id="refTabLeftBtn" onclick="switchRefSide('LEFT')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 text-black font-bold text-xs">Left</button>
+                            <button id="refTabRightBtn" onclick="switchRefSide('RIGHT')" class="px-3.5 py-1.5 rounded-lg bg-gray-800 text-gray-300 font-bold text-xs">Right</button>
+                        </div>
+                    </div>
+
+                    <div id="directReferralsList" class="rounded-xl bg-gray-900/80 border border-gray-800 divide-y divide-gray-800/70 max-h-52 overflow-y-auto">
+                        <div class="p-3 text-xs text-gray-400">Connect wallet to load direct referrals.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Web3 Scripts -->
+    <script>
+        const CONFIG = {
+            chainIdHex: "0x38",
+            chainIdDec: 56,
+            planContractAddress: "0x27fAfAC8F116E62f6a64845ec98c78D2a240762d",
+            usdtAddress: "0x55d398326f99059fF775485246999027B3197955",
+            defaultReferrer: "0x53ba2d865be750d0e2d4d01bcb0a46ec1684c46b"
+        };
+
+        const PLAN_ABI = [
+            "function minDepositUSDT() view returns (uint256)",
+            "function minWithdrawalUSDT() view returns (uint256)",
+            "function incomeCapMultiplier() view returns (uint256)",
+            "function leftReferrals(address, uint256) view returns (address)",
+            "function rightReferrals(address, uint256) view returns (address)",
+            "function users(address) view returns (bool registered, uint256 totalDeposited, uint256 totalLeftBusiness, uint256 totalRightBusiness, uint256 extremeLeftVol, uint256 extremeRightVol, uint256 totalDirectBusiness, uint256 roiAccrued, uint256 directAccrued, uint256 binaryAccrued, uint256 totalAccrued, uint256 claimableBalance, uint256 totalEarned, bool capped)",
+            "function getTotalCapLimit(address _user) view returns (uint256)",
+            "function getLivePendingRoi(address _user) view returns (uint256)",
+            "function stake(uint256 _amount, address _referrer, uint8 _side) external",
+            "function retopupFromClaim(uint256 _amount, uint8 _side) external",
+            "function retopupWithUSDT(uint256 _amount, uint8 _side) external",
+            "function claim() external"
+        ];
+
+        const ERC20_ABI = [
+            "function approve(address spender, uint256 amount) external returns (bool)",
+            "function allowance(address owner, address spender) external view returns (uint256)",
+            "function balanceOf(address account) external view returns (uint256)"
+        ];
+
+        let userAddress = null;
+        let provider = null;
+        let signer = null;
+        let planContract = null;
+        let usdtContract = null;
+
+        let urlRefAddress = null;
+        let urlRefSide = 1; // 1 = Left, 2 = Right
+        let activeRefSide = "LEFT";
+        let minDepositUSDT = 50;
+        let minWithdrawUSDT = 5;
+        let txInProgress = false;
+
+        const parseAmt = (wei) => Number(ethers.utils.formatUnits(wei || 0, 18));
+
+        window.addEventListener('load', () => {
+            initParticleCanvas();
+            checkUrlReferral();
+        });
+
+        function checkUrlReferral() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = (params.get('ref') || '').trim();
+            const side = Number(params.get('side'));
+
+            urlRefSide = side === 2 ? 2 : 1;
+
+            if (ref && ethers.utils.isAddress(ref)) {
+                urlRefAddress = ethers.utils.getAddress(ref);
+                document.getElementById('manualRefContainer').classList.add('hidden');
+                document.getElementById('lockedRefContainer').classList.remove('hidden');
+                document.getElementById('lockedRefAddress').innerText = urlRefAddress;
+                document.getElementById('lockedRefSideBadge').innerText = urlRefSide === 2 ? 'Right' : 'Left';
+            } else {
+                urlRefAddress = null;
+                document.getElementById('manualRefContainer').classList.remove('hidden');
+                document.getElementById('lockedRefContainer').classList.add('hidden');
+            }
         }
-      }
-    }
 
-    async function selectRefView(view) {
-      currentRefView = view;
-      document.getElementById("btnTabLeft").className = view === "LEFT" ? "btn btn-emerald btn-sm" : "btn btn-dark btn-sm";
-      document.getElementById("btnTabRight").className = view === "RIGHT" ? "btn btn-emerald btn-sm" : "btn btn-dark btn-sm";
-      if (stakingContract && accountAddr) {
-        await loadReferralsBySide(view);
-      }
-    }
+        function setStatusBox(id, message) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!message) {
+                el.classList.add('hidden');
+                el.innerText = '';
+            } else {
+                el.classList.remove('hidden');
+                el.innerText = message;
+            }
+        }
 
-    async function refreshDashboard() {
-      if (!stakingContract || !accountAddr) return;
-      try {
-        const [
-          minDepWei, minWdWei, capMultWei,
-          u, liveRoiWei, capLimitWei,
-          sponsor, parent
-        ] = await Promise.all([
-          stakingContract.minDepositUSDT(),
-          stakingContract.minWithdrawalUSDT(),
-          stakingContract.incomeCapMultiplier(),
-          stakingContract.users(accountAddr),
-          stakingContract.getLivePendingRoi(accountAddr),
-          stakingContract.getTotalCapLimit(accountAddr),
-          stakingContract.directSponsor(accountAddr),
-          stakingContract.placementParent(accountAddr)
-        ]);
+        async function connectWallet() {
+            if (!window.ethereum) {
+                showToast('Wallet Missing', 'Please install MetaMask or Trust Wallet.', 'error');
+                return false;
+            }
+            try {
+                provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+                await provider.send("eth_requestAccounts", []);
 
-        minDeposit = toNum(minDepWei);
-        minWithdraw = toNum(minWdWei);
+                let net = await provider.getNetwork();
+                if (net.chainId !== CONFIG.chainIdDec) {
+                    try {
+                        await window.ethereum.request({
+                            method: "wallet_switchEthereumChain",
+                            params: [{ chainId: CONFIG.chainIdHex }]
+                        });
+                    } catch (switchErr) {
+                        if (switchErr.code === 4902) {
+                            await window.ethereum.request({
+                                method: "wallet_addEthereumChain",
+                                params: [{
+                                    chainId: CONFIG.chainIdHex,
+                                    chainName: "BNB Smart Chain",
+                                    nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+                                    rpcUrls: ["https://bsc-dataseed.binance.org/"],
+                                    blockExplorerUrls: ["https://bscscan.com/"]
+                                }]
+                            });
+                        } else {
+                            throw switchErr;
+                        }
+                    }
+                    provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+                }
 
-        document.querySelectorAll(".min-dep-val").forEach(n => n.innerText = minDeposit);
-        document.querySelectorAll(".min-wd-val").forEach(n => n.innerText = minWithdraw);
-        document.getElementById("capMultiplierTxt").innerText = `${capMultWei.toString()}x`;
+                signer = provider.getSigner();
+                userAddress = await signer.getAddress();
+                planContract = new ethers.Contract(CONFIG.planContractAddress, PLAN_ABI, signer);
+                usdtContract = new ethers.Contract(CONFIG.usdtAddress, ERC20_ABI, signer);
 
-        const totalDep = toNum(u.totalDeposited);
-        const leftBus = toNum(u.totalLeftBusiness);
-        const rightBus = toNum(u.totalRightBusiness);
-        const leftCarry = toNum(u.extremeLeftVol);
-        const rightCarry = toNum(u.extremeRightVol);
-        const directBus = toNum(u.totalDirectBusiness);
-        const roiAccrued = toNum(u.roiAccrued);
-        const liveRoi = toNum(liveRoiWei);
-        const directInc = toNum(u.directAccrued);
-        const binaryInc = toNum(u.binaryAccrued);
-        const totalAccrued = toNum(u.totalAccrued);
-        const claimable = toNum(u.claimableBalance);
-        const earned = toNum(u.totalEarned);
-        const capLimit = toNum(capLimitWei);
+                document.getElementById('btnText').innerText =
+                    userAddress.substring(0, 6) + "..." + userAddress.substring(38);
+                document.getElementById('walletBalances').classList.remove('hidden');
 
-        document.getElementById("mTotalDeposit").innerText = usd(totalDep);
-        document.getElementById("mRoi").innerText = usd(roiAccrued + liveRoi);
-        document.getElementById("mRoiSub").innerText = `Settled: ${usd(roiAccrued)} • Live: $${liveRoi.toFixed(4)}`;
-        document.getElementById("mDirectIncome").innerText = usd(directInc);
-        document.getElementById("mBinaryBusiness").innerText = usd(leftBus + rightBus);
-        document.getElementById("mBinaryBonusSub").innerText = `Binary Pair Earned: ${usd(binaryInc)}`;
-        document.getElementById("mDirectBusiness").innerText = usd(directBus);
-        document.getElementById("mClaimable").innerText = usd(claimable);
-        document.getElementById("mTotalEarnedSub").innerText = `Total Claimed: ${usd(earned)}`;
-        document.getElementById("claimAvailAmt").innerText = usd(claimable);
+                const baseLink = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+                document.getElementById('leftRefLinkInput').value = `${baseLink}&side=1`;
+                document.getElementById('rightRefLinkInput').value = `${baseLink}&side=2`;
 
-        document.getElementById("leftBusTxt").innerText = usd(leftBus);
-        document.getElementById("rightBusTxt").innerText = usd(rightBus);
-        document.getElementById("leftCarryTxt").innerText = usd(leftCarry);
-        document.getElementById("rightCarryTxt").innerText = usd(rightCarry);
-        document.getElementById("sponsorTxt").innerText = shortAddr(sponsor);
-        document.getElementById("parentTxt").innerText = shortAddr(parent);
+                await refreshDashboard();
+                showToast('Wallet Connected', 'Connected to BSC Mainnet.', 'success');
+                return true;
+            } catch (err) {
+                showToast('Connection Error', err?.reason || err?.message || 'Failed to connect wallet.', 'error');
+                return false;
+            }
+        }
 
-        const pct = capLimit > 0 ? Math.max(0, Math.min(100, (totalAccrued / capLimit) * 100)) : 0;
-        document.getElementById("capFill").style.width = `${pct}%`;
-        document.getElementById("capRatioTxt").innerText = `${usd(totalAccrued)} / ${usd(capLimit)} (${pct.toFixed(1)}%)`;
+        async function ensureConnected() {
+            if (!planContract || !usdtContract || !userAddress) {
+                return await connectWallet();
+            }
+            return true;
+        }
 
-        document.getElementById("claimBtn").disabled = claimable < minWithdraw || claimable <= 0;
+        async function loadDirectReferrals(side) {
+            const listEl = document.getElementById('directReferralsList');
+            const members = [];
+            let idx = 0;
+            try {
+                while (idx < 200) {
+                    const m = side === 'LEFT'
+                        ? await planContract.leftReferrals(userAddress, idx)
+                        : await planContract.rightReferrals(userAddress, idx);
+                    members.push(m);
+                    idx++;
+                }
+            } catch (_) {}
 
-        await loadReferralsBySide("LEFT");
-        await loadReferralsBySide("RIGHT");
-      } catch (e) {
-        console.error("Dashboard refresh error:", e);
-      }
-    }
+            if (side === 'LEFT') document.getElementById('leftRefCountDisplay').innerText = members.length;
+            if (side === 'RIGHT') document.getElementById('rightRefCountDisplay').innerText = members.length;
 
-    async function approveIfNeeded(amountWei, logId) {
-      const allowance = await usdtToken.allowance(accountAddr, CONTRACT_ADDR);
-      if (allowance.lt(amountWei)) {
-        setLog(logId, "⏳ Approving USDT spending in wallet...");
-        const txApp = await usdtToken.approve(CONTRACT_ADDR, ethers.constants.MaxUint256);
-        await txApp.wait();
-        setLog(logId, "✅ USDT approved. Confirming transaction...");
-      }
-    }
+            if (activeRefSide === side) {
+                if (!members.length) {
+                    listEl.innerHTML = `<div class="p-3 text-xs text-gray-400">No ${side.toLowerCase()} direct referrals yet.</div>`;
+                } else {
+                    listEl.innerHTML = members.map((addr, i) => `
+                        <div class="p-3 flex justify-between items-center text-xs font-mono">
+                            <span class="text-gray-200">#${i + 1} • ${addr}</span>
+                            <button onclick="copyText('${addr}', 'Referral address copied!')" class="text-amber-400 hover:underline font-sans font-semibold">Copy</button>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
 
-    function resolveReferrerAndSide() {
-      if (urlRefAddr) {
-        return { ref: urlRefAddr, side: urlRefSide };
-      }
-      const typed = (document.getElementById("manualRefInput").value || "").trim();
-      const ref = typed && ethers.utils.isAddress(typed) ? ethers.utils.getAddress(typed) : FALLBACK_REF;
-      return { ref, side: 1 };
-    }
+        async function switchRefSide(side) {
+            activeRefSide = side;
+            document.getElementById('refTabLeftBtn').className =
+                side === 'LEFT'
+                    ? 'px-3.5 py-1.5 rounded-lg bg-amber-500 text-black font-bold text-xs'
+                    : 'px-3.5 py-1.5 rounded-lg bg-gray-800 text-gray-300 font-bold text-xs';
+            document.getElementById('refTabRightBtn').className =
+                side === 'RIGHT'
+                    ? 'px-3.5 py-1.5 rounded-lg bg-cyan-500 text-black font-bold text-xs'
+                    : 'px-3.5 py-1.5 rounded-lg bg-gray-800 text-gray-300 font-bold text-xs';
+            if (planContract && userAddress) {
+                await loadDirectReferrals(side);
+            }
+        }
 
-    async function onDeposit() {
-      if (txLocked) return;
-      if (!await ensureWallet()) return;
+        async function refreshDashboard() {
+            if (!planContract || !usdtContract || !userAddress) return;
+            try {
+                const [
+                    minDepWei, minWdWei, uData, liveRoiWei, capLimitWei,
+                    usdtBalWei, bnbBalWei
+                ] = await Promise.all([
+                    planContract.minDepositUSDT(),
+                    planContract.minWithdrawalUSDT(),
+                    planContract.users(userAddress),
+                    planContract.getLivePendingRoi(userAddress),
+                    planContract.getTotalCapLimit(userAddress),
+                    usdtContract.balanceOf(userAddress),
+                    provider.getBalance(userAddress)
+                ]);
 
-      const amtStr = (document.getElementById("depAmount").value || "").trim();
-      const amtVal = Number(amtStr);
-      if (!amtStr || !Number.isFinite(amtVal) || amtVal < minDeposit) {
-        return toast(`Minimum deposit is $${minDeposit} USDT`, "#f43f5e");
-      }
+                minDepositUSDT = parseAmt(minDepWei);
+                minWithdrawUSDT = parseAmt(minWdWei);
 
-      const { ref, side } = resolveReferrerAndSide();
-      txLocked = true;
-      try {
-        const amtWei = ethers.utils.parseUnits(amtStr, 18);
-        const balWei = await usdtToken.balanceOf(accountAddr);
-        if (balWei.lt(amtWei)) throw new Error("Insufficient USDT balance");
+                document.querySelectorAll('.min-dep-label').forEach(el => el.innerText = minDepositUSDT);
+                document.querySelectorAll('.min-wd-label').forEach(el => el.innerText = minWithdrawUSDT);
 
-        await approveIfNeeded(amtWei, "depositLog");
+                document.getElementById('usdtBal').innerText = parseAmt(usdtBalWei).toFixed(2);
+                document.getElementById('bnbBal').innerText = Number(ethers.utils.formatEther(bnbBalWei)).toFixed(3);
 
-        setLog("depositLog", `⏳ Submitting deposit of $${amtVal} USDT...`);
-        const tx = await stakingContract.stake(amtWei, ref, side);
-        setLog("depositLog", `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
-        await tx.wait();
+                const totalDeposit = parseAmt(uData.totalDeposited);
+                const leftBus = parseAmt(uData.totalLeftBusiness);
+                const rightBus = parseAmt(uData.totalRightBusiness);
+                const leftCarry = parseAmt(uData.extremeLeftVol);
+                const rightCarry = parseAmt(uData.extremeRightVol);
+                const directBus = parseAmt(uData.totalDirectBusiness);
+                const roiAccrued = parseAmt(uData.roiAccrued);
+                const liveRoi = parseAmt(liveRoiWei);
+                const directBonus = parseAmt(uData.directAccrued);
+                const binaryBonus = parseAmt(uData.binaryAccrued);
+                const totalAccrued = parseAmt(uData.totalAccrued);
+                const claimable = parseAmt(uData.claimableBalance);
+                const capLimit = parseAmt(capLimitWei);
 
-        setLog("depositLog", `✅ Deposit successful!\nTX: ${tx.hash}`);
-        toast("Deposit Successful!");
-        document.getElementById("depAmount").value = "";
-        await refreshDashboard();
-      } catch (e) {
-        const msg = e?.code === 4001 ? "Transaction cancelled" : (e?.reason || e?.message || "Deposit failed");
-        setLog("depositLog", `❌ ${msg}`);
-        toast(msg, "#f43f5e");
-      } finally {
-        txLocked = false;
-      }
-    }
+                document.getElementById('userTotalDeposit').innerText = `${totalDeposit.toFixed(2)} USDT`;
+                document.getElementById('userTotalRoi').innerText = `${(roiAccrued + liveRoi).toFixed(4)} USDT`;
+                document.getElementById('roiDetailSub').innerText = `Accrued: ${roiAccrued.toFixed(2)} | Live: ${liveRoi.toFixed(4)}`;
+                document.getElementById('userDirectBonus').innerText = `${directBonus.toFixed(2)} USDT`;
+                document.getElementById('directBusinessSub').innerText = `Direct Business: ${directBus.toFixed(2)} USDT`;
+                document.getElementById('userBinaryBonus').innerText = `${binaryBonus.toFixed(2)} USDT`;
+                document.getElementById('capSummarySub').innerText = `Earned: ${totalAccrued.toFixed(2)} / Cap: ${capLimit.toFixed(2)} USDT`;
 
-    async function onClaim() {
-      if (txLocked) return;
-      if (!await ensureWallet()) return;
+                document.getElementById('claimableBalanceDisplay').innerText = `${claimable.toFixed(2)} USDT`;
+                document.getElementById('leftBusinessDisplay').innerText = `${leftBus.toFixed(2)} USDT`;
+                document.getElementById('rightBusinessDisplay').innerText = `${rightBus.toFixed(2)} USDT`;
+                document.getElementById('leftCarryDisplay').innerText = `${leftCarry.toFixed(2)} USDT`;
+                document.getElementById('rightCarryDisplay').innerText = `${rightCarry.toFixed(2)} USDT`;
 
-      txLocked = true;
-      try {
-        const u = await stakingContract.users(accountAddr);
-        const avail = toNum(u.claimableBalance);
-        if (avail < minWithdraw) throw new Error(`Minimum withdrawal is $${minWithdraw} USDT`);
+                document.getElementById('claimBtn').disabled = claimable < minWithdrawUSDT || claimable <= 0;
 
-        setLog("withdrawLog", "⏳ Confirm claim in wallet...");
-        const tx = await stakingContract.claim();
-        setLog("withdrawLog", `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
-        await tx.wait();
+                await loadDirectReferrals('LEFT');
+                await loadDirectReferrals('RIGHT');
+            } catch (err) {
+                console.error('Refresh dashboard error:', err);
+            }
+        }
 
-        setLog("withdrawLog", `✅ Claimed successfully!\nTX: ${tx.hash}`);
-        toast("USDT Claimed!");
-        await refreshDashboard();
-      } catch (e) {
-        const msg = e?.code === 4001 ? "Transaction cancelled" : (e?.reason || e?.message || "Claim failed");
-        setLog("withdrawLog", `❌ ${msg}`);
-        toast(msg, "#f43f5e");
-      } finally {
-        txLocked = false;
-      }
-    }
+        async function ensureAllowance(amountWei, statusBoxId) {
+            const currentAllowance = await usdtContract.allowance(userAddress, CONFIG.planContractAddress);
+            if (currentAllowance.lt(amountWei)) {
+                setStatusBox(statusBoxId, '⏳ Approving USDT allowance in wallet...');
+                const txApp = await usdtContract.approve(CONFIG.planContractAddress, ethers.constants.MaxUint256);
+                await txApp.wait();
+                setStatusBox(statusBoxId, '✅ USDT approved. Please confirm the transaction...');
+            }
+        }
 
-    async function onRetopupFromClaim() {
-      if (txLocked) return;
-      if (!await ensureWallet()) return;
+        function getReferrerAndSide() {
+            if (urlRefAddress) {
+                return { ref: urlRefAddress, side: urlRefSide };
+            }
+            const typed = (document.getElementById('manualRefInput').value || '').trim();
+            const ref = typed && ethers.utils.isAddress(typed)
+                ? ethers.utils.getAddress(typed)
+                : CONFIG.defaultReferrer;
+            return { ref, side: 1 };
+        }
 
-      const amtStr = (document.getElementById("retopAmt").value || "").trim();
-      const amtVal = Number(amtStr);
-      if (!amtStr || !Number.isFinite(amtVal) || amtVal < minDeposit) {
-        return toast(`Minimum retopup is $${minDeposit} USDT`, "#f43f5e");
-      }
+        async function executeDeposit() {
+            if (txInProgress) return;
+            if (!await ensureConnected()) return;
 
-      txLocked = true;
-      try {
-        const amtWei = ethers.utils.parseUnits(amtStr, 18);
-        setLog("withdrawLog", "⏳ Submitting Retopup From Claim...");
-        const tx = await stakingContract.retopupFromClaim(amtWei, 1);
-        setLog("withdrawLog", `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
-        await tx.wait();
+            const amtStr = (document.getElementById('depositAmtInput').value || '').trim();
+            const amtNum = Number(amtStr);
+            if (!amtStr || !Number.isFinite(amtNum) || amtNum < minDepositUSDT) {
+                showToast('Invalid Amount', `Minimum deposit is $${minDepositUSDT} USDT.`, 'error');
+                return;
+            }
 
-        setLog("withdrawLog", `✅ Retopup From Claim complete!\nTX: ${tx.hash}`);
-        toast("Retopup From Claim Done!");
-        document.getElementById("retopAmt").value = "";
-        await refreshDashboard();
-      } catch (e) {
-        const msg = e?.code === 4001 ? "Transaction cancelled" : (e?.reason || e?.message || "Retopup failed");
-        setLog("withdrawLog", `❌ ${msg}`);
-        toast(msg, "#f43f5e");
-      } finally {
-        txLocked = false;
-      }
-    }
+            const { ref, side } = getReferrerAndSide();
+            txInProgress = true;
+            try {
+                const amtWei = ethers.utils.parseUnits(amtStr, 18);
+                const balWei = await usdtContract.balanceOf(userAddress);
+                if (balWei.lt(amtWei)) {
+                    throw new Error('Insufficient USDT balance in wallet.');
+                }
 
-    async function onRetopupWithUSDT() {
-      if (txLocked) return;
-      if (!await ensureWallet()) return;
+                await ensureAllowance(amtWei, 'depositStatusMsg');
 
-      const amtStr = (document.getElementById("retopAmt").value || "").trim();
-      const amtVal = Number(amtStr);
-      if (!amtStr || !Number.isFinite(amtVal) || amtVal < minDeposit) {
-        return toast(`Minimum retopup is $${minDeposit} USDT`, "#f43f5e");
-      }
+                setStatusBox('depositStatusMsg', `⏳ Depositing ${amtNum} USDT...`);
+                const tx = await planContract.stake(amtWei, ref, side);
+                setStatusBox('depositStatusMsg', `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
+                await tx.wait();
 
-      txLocked = true;
-      try {
-        const amtWei = ethers.utils.parseUnits(amtStr, 18);
-        await approveIfNeeded(amtWei, "withdrawLog");
+                setStatusBox('depositStatusMsg', `✅ Deposit successful!\nTX: ${tx.hash}`);
+                showToast('Deposit Successful', 'Your USDT stake is now active!', 'success');
+                document.getElementById('depositAmtInput').value = '';
+                await refreshDashboard();
+            } catch (err) {
+                const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Deposit failed.');
+                setStatusBox('depositStatusMsg', `❌ ${msg}`);
+                showToast('Deposit Failed', msg, 'error');
+            } finally {
+                txInProgress = false;
+            }
+        }
 
-        setLog("withdrawLog", "⏳ Submitting Retopup With USDT...");
-        const tx = await stakingContract.retopupWithUSDT(amtWei, 1);
-        setLog("withdrawLog", `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
-        await tx.wait();
+        async function executeClaim() {
+            if (txInProgress) return;
+            if (!await ensureConnected()) return;
 
-        setLog("withdrawLog", `✅ Retopup With USDT complete!\nTX: ${tx.hash}`);
-        toast("Retopup With USDT Done!");
-        document.getElementById("retopAmt").value = "";
-        await refreshDashboard();
-      } catch (e) {
-        const msg = e?.code === 4001 ? "Transaction cancelled" : (e?.reason || e?.message || "Retopup failed");
-        setLog("withdrawLog", `❌ ${msg}`);
-        toast(msg, "#f43f5e");
-      } finally {
-        txLocked = false;
-      }
-    }
+            txInProgress = true;
+            try {
+                const uData = await planContract.users(userAddress);
+                const avail = parseAmt(uData.claimableBalance);
+                if (avail < minWithdrawUSDT) {
+                    throw new Error(`Minimum withdrawal is $${minWithdrawUSDT} USDT.`);
+                }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      parseReferralFromURL();
-    });
+                setStatusBox('withdrawStatusMsg', '⏳ Confirm claim transaction in wallet...');
+                const tx = await planContract.claim();
+                setStatusBox('withdrawStatusMsg', `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
+                await tx.wait();
 
-    setInterval(() => {
-      if (stakingContract && accountAddr && !txLocked) {
-        refreshDashboard().catch(() => {});
-      }
-    }, 10000);
-  </script>
+                setStatusBox('withdrawStatusMsg', `✅ Claimed successfully!\nTX: ${tx.hash}`);
+                showToast('Claim Successful', 'USDT sent to your wallet!', 'success');
+                await refreshDashboard();
+            } catch (err) {
+                const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Claim failed.');
+                setStatusBox('withdrawStatusMsg', `❌ ${msg}`);
+                showToast('Claim Failed', msg, 'error');
+            } finally {
+                txInProgress = false;
+            }
+        }
+
+        async function executeRetopupFromClaim() {
+            if (txInProgress) return;
+            if (!await ensureConnected()) return;
+
+            const amtStr = (document.getElementById('retopupAmtInput').value || '').trim();
+            const amtNum = Number(amtStr);
+            if (!amtStr || !Number.isFinite(amtNum) || amtNum < minDepositUSDT) {
+                showToast('Invalid Amount', `Minimum retopup is $${minDepositUSDT} USDT.`, 'error');
+                return;
+            }
+
+            txInProgress = true;
+            try {
+                const amtWei = ethers.utils.parseUnits(amtStr, 18);
+                setStatusBox('withdrawStatusMsg', '⏳ Confirm Retopup From Claim in wallet...');
+                const tx = await planContract.retopupFromClaim(amtWei, 1);
+                setStatusBox('withdrawStatusMsg', `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
+                await tx.wait();
+
+                setStatusBox('withdrawStatusMsg', `✅ Retopup From Claim successful!\nTX: ${tx.hash}`);
+                showToast('Retopup Done', 'Retopup from claim balance completed!', 'success');
+                document.getElementById('retopupAmtInput').value = '';
+                await refreshDashboard();
+            } catch (err) {
+                const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Retopup failed.');
+                setStatusBox('withdrawStatusMsg', `❌ ${msg}`);
+                showToast('Retopup Failed', msg, 'error');
+            } finally {
+                txInProgress = false;
+            }
+        }
+
+        async function executeRetopupWithUSDT() {
+            if (txInProgress) return;
+            if (!await ensureConnected()) return;
+
+            const amtStr = (document.getElementById('retopupAmtInput').value || '').trim();
+            const amtNum = Number(amtStr);
+            if (!amtStr || !Number.isFinite(amtNum) || amtNum < minDepositUSDT) {
+                showToast('Invalid Amount', `Minimum retopup is $${minDepositUSDT} USDT.`, 'error');
+                return;
+            }
+
+            txInProgress = true;
+            try {
+                const amtWei = ethers.utils.parseUnits(amtStr, 18);
+                await ensureAllowance(amtWei, 'withdrawStatusMsg');
+
+                setStatusBox('withdrawStatusMsg', '⏳ Confirm Retopup With USDT in wallet...');
+                const tx = await planContract.retopupWithUSDT(amtWei, 1);
+                setStatusBox('withdrawStatusMsg', `⏳ Waiting for confirmation...\nTX: ${tx.hash}`);
+                await tx.wait();
+
+                setStatusBox('withdrawStatusMsg', `✅ Retopup With USDT successful!\nTX: ${tx.hash}`);
+                showToast('Retopup Done', 'Retopup with USDT completed!', 'success');
+                document.getElementById('retopupAmtInput').value = '';
+                await refreshDashboard();
+            } catch (err) {
+                const msg = err?.code === 4001 ? 'Transaction rejected by user.' : (err?.reason || err?.message || 'Retopup failed.');
+                setStatusBox('withdrawStatusMsg', `❌ ${msg}`);
+                showToast('Retopup Failed', msg, 'error');
+            } finally {
+                txInProgress = false;
+            }
+        }
+
+        function copyText(text, label = 'Copied!') {
+            if (!text) return;
+            navigator.clipboard?.writeText(text);
+            showToast('Copied', label, 'success');
+        }
+
+        function copyFromInput(inputId, label) {
+            const val = document.getElementById(inputId)?.value || '';
+            if (!val || val.startsWith('Connect wallet')) {
+                showToast('Not Ready', 'Please connect wallet first.', 'error');
+                return;
+            }
+            copyText(val, label);
+        }
+
+        function showToast(title, msg, type = 'info') {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            clearTimeout(window._toastTimeout);
+            window._toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 4000);
+        }
+
+        function closeToast() {
+            document.getElementById('toastNotification').classList.add('translate-y-32', 'opacity-0');
+        }
+
+        function initParticleCanvas() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            const particles = Array.from({ length: 40 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.5 + 0.5,
+                dx: (Math.random() - 0.5) * 0.4,
+                dy: (Math.random() - 0.5) * 0.4,
+                alpha: Math.random() * 0.5 + 0.2
+            }));
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(245, 158, 11, ${p.alpha})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        setInterval(() => {
+            if (planContract && userAddress && !txInProgress) {
+                refreshDashboard().catch(() => {});
+            }
+        }, 10000);
+    </script>
 </body>
 </html>
